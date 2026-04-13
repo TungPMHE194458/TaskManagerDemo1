@@ -1,6 +1,5 @@
 package com.example.TaskManagerDemo1.dto.request;
 
-import jakarta.persistence.Table;
 import jakarta.validation.constraints.*;
 import lombok.AccessLevel;
 import lombok.Data;

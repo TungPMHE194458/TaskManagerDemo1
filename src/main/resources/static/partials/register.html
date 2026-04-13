@@ -1,0 +1,30 @@
+<div class="tm-page tm-page--auth">
+    <header class="tm-page__header tm-page__header--flush" style="text-align:center;">
+        <div class="tm-page__titles" style="width:100%;">
+            <h1 class="tm-page__title">Create account</h1>
+            <p class="tm-page__lead">Choose a username and a strong password.</p>
+        </div>
+    </header>
+    <form id="form-register" class="tm-form-grid" onsubmit="handleRegister(event)">
+        <div class="tm-field">
+            <label for="reg-user">Username (min 4 characters)</label>
+            <input type="text" id="reg-user" required minlength="4" autocomplete="username">
+        </div>
+        <div class="tm-field">
+            <label for="reg-pass">Password (min 6, complexity rules apply)</label>
+            <input type="password" id="reg-pass" required minlength="6" autocomplete="new-password">
+        </div>
+        <div class="tm-field">
+            <label for="reg-first">First name</label>
+            <input type="text" id="reg-first" autocomplete="given-name">
+        </div>
+        <div class="tm-field">
+            <label for="reg-last">Last name</label>
+            <input type="text" id="reg-last" autocomplete="family-name">
+        </div>
+        <div class="tm-actions">
+            <button type="submit" class="tm-btn tm-btn--primary tm-btn--block">Create account</button>
+            <button type="button" class="tm-btn tm-btn--ghost tm-btn--block" onclick="showPage('login')">Cancel</button>
+        </div>
+    </form>
+</div>

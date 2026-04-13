@@ -1,0 +1,12 @@
+<div class="tm-page">
+    <header class="tm-page__header tm-page__header--flush">
+        <div class="tm-page__titles">
+            <h1 class="tm-page__title">Invitations</h1>
+            <p class="tm-page__lead">Accept to join a shared task, or reject if you do not need access.</p>
+        </div>
+    </header>
+    <div class="tm-page__toolbar" style="margin-bottom:0.75rem;">
+        <input type="text" id="invitations-filter" class="tm-control tm-filter-control" placeholder="Filter invitations by task or owner..." oninput="TMApp.loadInvitations()">
+    </div>
+    <div id="invitation-list"></div>
+</div>

@@ -25,4 +25,6 @@ public class UserAddRequest {
     String firstName;
     String lastName;
 
+    /** Applied only when an administrator creates the user; public registration always becomes USER. */
+    Set<String> roles;
 }

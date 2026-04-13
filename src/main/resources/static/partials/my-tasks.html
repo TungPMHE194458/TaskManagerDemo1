@@ -1,0 +1,56 @@
+<div class="tm-page">
+    <header class="tm-page__header">
+        <div class="tm-page__titles">
+            <h1 class="tm-page__title">My tasks</h1>
+            <p class="tm-page__lead">Tasks you own and tasks shared with you (accepted), including access via subtasks.</p>
+        </div>
+        <div class="tm-page__toolbar">
+            <button type="button" class="tm-btn tm-btn--ghost" style="border: 1px solid var(--tm-input-border);" onclick="showCreateTaskForm()">+ New task</button>
+        </div>
+    </header>
+
+    <div class="tm-page__toolbar" style="margin-bottom:0.75rem;">
+        <input type="text" id="my-tasks-filter" class="tm-control tm-filter-control" placeholder="Filter tasks by title, status, priority..." oninput="TMApp.loadMyTasks()">
+    </div>
+
+    <div id="create-task-form" class="tm-panel is-hidden">
+        <h3 class="tm-panel__title">Create task</h3>
+        <p class="tm-muted" style="margin-top:0;">Required fields are marked; others can be adjusted later.</p>
+        <form id="form-create-task" class="tm-form-grid tm-form-grid--wide" onsubmit="handleCreateTask(event)">
+            <div class="tm-field">
+                <label for="new-title">Title</label>
+                <input type="text" id="new-title" class="tm-control" required placeholder="Short name">
+            </div>
+            <div class="tm-field tm-field--full">
+                <label for="new-desc">Description</label>
+                <textarea id="new-desc" class="tm-control" placeholder="Optional details"></textarea>
+            </div>
+            <div class="tm-field">
+                <label for="new-status">Status</label>
+                <select id="new-status" class="tm-control">
+                    <option value="TODO">TODO</option>
+                    <option value="IN_PROGRESS">IN_PROGRESS</option>
+                    <option value="DONE">DONE</option>
+                </select>
+            </div>
+            <div class="tm-field">
+                <label for="new-priority">Priority</label>
+                <select id="new-priority" class="tm-control">
+                    <option value="LOW">LOW</option>
+                    <option value="MEDIUM">MEDIUM</option>
+                    <option value="HIGH">HIGH</option>
+                </select>
+            </div>
+            <div class="tm-field">
+                <label for="new-deadline">Deadline</label>
+                <input type="date" id="new-deadline" class="tm-control">
+            </div>
+            <div class="tm-actions tm-field--full">
+                <button type="submit" class="tm-btn tm-btn--ghost" style="border: 1px solid var(--tm-input-border);">Save task</button>
+                <button type="button" class="tm-btn tm-btn--ghost" onclick="document.getElementById('create-task-form').classList.add('is-hidden')">Cancel</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="task-list-container" class="tm-loading">Loading…</div>
+</div>

@@ -31,8 +31,8 @@ public class AuthenticationService {
 
     @Autowired
     PasswordEncoder passwordEncoder;
-    protected static final String SIGNER_KEY =
-            "afba56f4df0a373b5b53e3ee4719ce7601436eadd7e593cf606eafc86c335e83";
+    @org.springframework.beans.factory.annotation.Value("${jwt.signerKey}")
+    protected String SIGNER_KEY;
 
     public ApiResponse<String> authenticate(UserLoginRequest request) {
 
@@ -61,7 +61,7 @@ public class AuthenticationService {
                     .expirationTime(
                             new Date(Instant.now().plus(1, ChronoUnit.HOURS).toEpochMilli())
                     )
-                    .claim("user_id", user.getID())
+                    .claim("user_id", user.getId())
                     .claim("scope", buildScope(user))
                     .build();
 

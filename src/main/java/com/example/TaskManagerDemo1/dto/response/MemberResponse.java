@@ -15,4 +15,6 @@ public class MemberResponse {
     String username;
     TaskRole role;
     String fullName;
+    boolean pending; // true = invited but not yet accepted
+    com.example.TaskManagerDemo1.enums.MemberStatus status;
 }

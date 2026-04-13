@@ -36,7 +36,14 @@ public enum ErrorCode {
     ),
     UNAUTHORIZED(401, "Unauthorized"),
     FORBIDDEN(403, "Access denied"),
-    INTERNAL_ERROR(500, "Internal server error");
+    INTERNAL_ERROR(500, "Internal server error"),
+
+    // FILES
+    FILE_NOT_FOUND(301, "File not found"),
+
+    // MATCH (user search)
+    MATCH_KEYWORD_REQUIRED(400, "Search keyword is required"),
+    MATCH_KEYWORD_LENGTH(400, "Keyword must be between 2 and 100 characters");
 
 
     private final int code;

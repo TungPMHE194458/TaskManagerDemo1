@@ -7,6 +7,8 @@ import com.example.TaskManagerDemo1.dto.response.TaskMembersResponse;
 import com.example.TaskManagerDemo1.dto.response.TaskResponse;
 import com.example.TaskManagerDemo1.service.TaskService;
 import jakarta.validation.Valid;
+import com.example.TaskManagerDemo1.enums.TaskRole;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,7 +33,7 @@ public class TaskController {
         return taskService.getAllTasks();
     }
 
-    //GET ALL ROOT TASKS (PROJECT)
+    /** Root projects you own or are an accepted member of (includes via subtask membership). */
     @GetMapping("/my")
     public ApiResponse<List<TaskResponse>> getMyTasks() {
         return taskService.getMyRootTasks();
@@ -66,13 +68,11 @@ public class TaskController {
 
     /* ===================== MEMBERS ===================== */
 
-    @PostMapping("/{id}/members/{userId}")
-    public ApiResponse<String> addMember(
-            @PathVariable int id,
-            @PathVariable int userId) {
-        return taskService.addMember(id, userId);
+    @PostMapping("/{taskId}/members/{userId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ApiResponse<String> addMember(@PathVariable int taskId, @PathVariable int userId, @RequestParam(required = false) TaskRole role) {
+        return taskService.addMember(taskId, userId, role);
     }
-    /* ===================== MEMBERS ===================== */
 
     // GET MEMBERS OF TASK
     @GetMapping("/{taskId}/members")
@@ -81,12 +81,22 @@ public class TaskController {
         return taskService.getMembers(taskId);
     }
 
-    // INVITE USER TO TASK (OWNER)
+    // INVITE USER TO TASK
     @PostMapping("/{taskId}/members/{userId}/invite")
     public ApiResponse<String> inviteMember(
             @PathVariable int taskId,
-            @PathVariable int userId) {
-        return taskService.inviteMember(taskId, userId);
+            @PathVariable int userId,
+            @RequestParam(required = false) com.example.TaskManagerDemo1.enums.TaskRole role) {
+        return taskService.inviteMember(taskId, userId, role);
+    }
+
+    // CHANGE MEMBER ROLE
+    @PutMapping("/{taskId}/members/{userId}/role")
+    public ApiResponse<String> changeMemberRole(
+            @PathVariable int taskId,
+            @PathVariable int userId,
+            @RequestParam com.example.TaskManagerDemo1.enums.TaskRole role) {
+        return taskService.changeMemberRole(taskId, userId, role);
     }
 
     // REMOVE MEMBER (OWNER / ADMIN)

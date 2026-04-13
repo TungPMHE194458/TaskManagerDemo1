@@ -1,0 +1,273 @@
+<div class="tm-page">
+    <div class="tm-page-top-nav" style="display:flex; align-items:center; gap:1.5rem; margin-bottom:1rem; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.05);">
+        <button type="button" class="tm-btn tm-btn--sm tm-btn--ghost" onclick="TMApp.goBackFromTaskDetail()" style="padding: 0.5rem 0.75rem; color:var(--tm-accent);">← Back to List</button>
+        <div class="tm-page__titles" style="margin-right:auto;">
+            <div style="display:flex; align-items:center; gap:0.75rem;">
+                <h1 class="tm-page__title" id="detail-title" style="margin:0;">Task title</h1>
+                <button type="button" class="tm-btn tm-btn--sm tm-btn--primary" onclick="switchTab('settings')" style="padding: 0.35rem 0.65rem; font-size: 0.75rem;">Edit Details</button>
+            </div>
+            <p id="detail-your-role" class="tm-role-badge tm-muted" style="margin:0.25rem 0 0;"></p>
+        </div>
+        
+        <nav class="tm-tabs" role="tablist">
+            <button type="button" class="tm-tab is-active" data-tab="details" onclick="switchTab('details')">Overview</button>
+            <button type="button" class="tm-tab" data-tab="subtasks" onclick="switchTab('subtasks')">Subtasks</button>
+            <button type="button" class="tm-tab" data-tab="chat" onclick="switchTab('chat')">Discussions</button>
+            <button type="button" class="tm-tab" data-tab="files" onclick="switchTab('files')">Files</button>
+            <button type="button" class="tm-tab" data-tab="settings" onclick="switchTab('settings')">Settings</button>
+        </nav>
+    </div>
+
+    <div class="tm-tab-content" id="tab-details">
+        <div class="tm-summary-bar">
+            <!-- Status -->
+            <div class="tm-summary-item">
+                <span class="tm-summary-item__label">Status</span>
+                <div class="tm-summary-item__value-wrap">
+                    <span id="wrap-status-view" class="tm-summary-view-group">
+                        <span id="detail-status" class="tm-chip tm-chip--status"></span>
+                        <button type="button" class="tm-overview-edit-icon" onclick="TMApp.beginInlineEdit('status')" title="Edit Status">✎</button>
+                    </span>
+                    <span id="wrap-status-edit" class="tm-summary-edit-group is-hidden">
+                        <select id="inline-edit-status" class="tm-control tm-control--sm" style="width:110px;">
+                            <option value="TODO">TODO</option>
+                            <option value="IN_PROGRESS">IN_PROGRESS</option>
+                            <option value="DONE">DONE</option>
+                        </select>
+                        <button type="button" class="tm-btn tm-btn--sm tm-btn--primary" onclick="TMApp.saveInlineEdit('status')" style="padding:0.15rem 0.35rem;">✓</button>
+                        <button type="button" class="tm-btn tm-btn--sm tm-btn--ghost" onclick="TMApp.cancelInlineEdit('status')" style="padding:0.15rem 0.35rem;">✕</button>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Priority -->
+            <div class="tm-summary-item">
+                <span class="tm-summary-item__label">Priority</span>
+                <div class="tm-summary-item__value-wrap">
+                    <span id="wrap-priority-view" class="tm-summary-view-group">
+                        <span id="detail-priority"></span>
+                        <button type="button" class="tm-overview-edit-icon" onclick="TMApp.beginInlineEdit('priority')" title="Edit Priority">✎</button>
+                    </span>
+                    <span id="wrap-priority-edit" class="tm-summary-edit-group is-hidden">
+                        <select id="inline-edit-priority" class="tm-control tm-control--sm" style="width:90px;">
+                            <option value="LOW">LOW</option>
+                            <option value="MEDIUM">MEDIUM</option>
+                            <option value="HIGH">HIGH</option>
+                        </select>
+                        <button type="button" class="tm-btn tm-btn--sm tm-btn--primary" onclick="TMApp.saveInlineEdit('priority')" style="padding:0.15rem 0.35rem;">✓</button>
+                        <button type="button" class="tm-btn tm-btn--sm tm-btn--ghost" onclick="TMApp.cancelInlineEdit('priority')" style="padding:0.15rem 0.35rem;">✕</button>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Deadline -->
+            <div class="tm-summary-item">
+                <span class="tm-summary-item__label">Deadline</span>
+                <div class="tm-summary-item__value-wrap">
+                    <span id="wrap-deadline-view" class="tm-summary-view-group">
+                        <span id="detail-deadline"></span>
+                        <button type="button" class="tm-overview-edit-icon" onclick="TMApp.beginInlineEdit('deadline')" title="Edit Deadline">✎</button>
+                    </span>
+                    <span id="wrap-deadline-edit" class="tm-summary-edit-group is-hidden">
+                        <input type="date" id="inline-edit-deadline" class="tm-control tm-control--sm" style="width:130px; font-size:0.75rem; padding:0.15rem 0.35rem;">
+                        <button type="button" class="tm-btn tm-btn--sm tm-btn--primary" onclick="TMApp.saveInlineEdit('deadline')" style="padding:0.15rem 0.35rem;">✓</button>
+                        <button type="button" class="tm-btn tm-btn--sm tm-btn--ghost" onclick="TMApp.cancelInlineEdit('deadline')" style="padding:0.15rem 0.35rem;">✕</button>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Owner -->
+            <div class="tm-summary-item">
+                <span class="tm-summary-item__label">Owner</span>
+                <span class="tm-summary-item__value" id="detail-owner"></span>
+            </div>
+            
+            <div id="detail-process" style="flex:1;"></div>
+        </div>
+
+        <div class="tm-detail__grid--dense">
+            <div class="tm-detail__main">
+                <section class="tm-section" style="margin-top: 0;">
+                    <div class="tm-section__title" style="display:flex; justify-content:space-between; align-items:center;">
+                        Description
+                        <button type="button" class="tm-overview-edit-icon" id="btn-edit-desc-inline" onclick="TMApp.beginInlineEdit('desc')" title="Edit Description">✎ Edit</button>
+                    </div>
+                    <div class="tm-section__body">
+                        <div id="wrap-desc-view" class="tm-summary-view-group" style="white-space: pre-wrap; min-height: 4rem; font-size: 0.95rem; line-height: 1.6;"></div>
+                        <div id="wrap-desc-edit" class="tm-summary-edit-group is-hidden">
+                            <textarea id="inline-edit-desc" class="tm-control" rows="5" style="width:100%; margin-bottom:0.75rem;"></textarea>
+                            <div class="tm-actions">
+                                <button type="button" class="tm-btn tm-btn--sm tm-btn--primary" onclick="TMApp.saveInlineEdit('desc')">Save</button>
+                                <button type="button" class="tm-btn tm-btn--sm tm-btn--ghost" onclick="TMApp.cancelInlineEdit('desc')">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="tm-section">
+                    <div class="tm-section__title" style="display:flex; justify-content:space-between; align-items:center;">
+                        Active Subtasks
+                        <button type="button" class="tm-btn tm-btn--sm tm-btn--primary" onclick="switchTab('subtasks')" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">View Full Tree</button>
+                    </div>
+                    <div class="tm-section__body">
+                        <div id="subtask-tree-root-summary" class="tm-subtask-tree"></div>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="tm-detail__sidebar">
+                <section class="tm-section" style="margin-top: 0;">
+                    <div class="tm-section__title">Team Members</div>
+                    <div class="tm-section__body">
+                        <div id="members-summary" class="tm-member-summary" style="margin-bottom:0.75rem;"></div>
+                        <button type="button" class="tm-btn tm-btn--sm tm-btn--ghost" style="width:100%;" onclick="switchTab('settings')">Manage Contributors</button>
+                    </div>
+                </section>
+
+                <div id="discussion-preview-container"></div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- NEW CONTENT: SETTINGS TAB (FULL CRUD) -->
+    <div class="tm-tab-content is-hidden" id="tab-settings">
+        <div class="tm-detail__grid--dense">
+            <div class="tm-detail__main">
+                <section class="tm-section" style="margin-top: 0;">
+                    <h3 class="tm-section__title">Update Task Information</h3>
+                    <div class="tm-section__body">
+                        <form id="edit-task-form-full" class="tm-form-grid tm-form-grid--wide" onsubmit="handleFullTaskUpdate(event)">
+                            <div class="tm-field"><label>Title</label><input type="text" id="full-edit-title" class="tm-control" required></div>
+                            <div class="tm-field"><label>Status</label><select id="full-edit-status" class="tm-control"><option value="TODO">TODO</option><option value="IN_PROGRESS">IN_PROGRESS</option><option value="DONE">DONE</option></select></div>
+                            <div class="tm-field"><label>Priority</label><select id="full-edit-priority" class="tm-control"><option value="LOW">LOW</option><option value="MEDIUM">MEDIUM</option><option value="HIGH">HIGH</option></select></div>
+                            <div class="tm-field"><label>Deadline</label><input type="date" id="full-edit-deadline" class="tm-control"></div>
+                            <div class="tm-field tm-field--full"><label>Description</label><textarea id="full-edit-desc" class="tm-control" rows="5"></textarea></div>
+                            <div class="tm-actions tm-field--full"><button type="submit" class="tm-btn tm-btn--primary">Save All Changes</button></div>
+                        </form>
+                    </div>
+                </section>
+
+                <section class="tm-section">
+                    <h3 class="tm-section__title">Manage Collaborators</h3>
+                    <div class="tm-section__body">
+                         <div id="task-owner-invite-full" class="tm-invite-area" style="margin-bottom:1.5rem;">
+                            <div class="tm-invite-title" style="margin-bottom: 0.75rem; font-size: 0.9rem;">Invite New Member</div>
+                            <div class="tm-invite-grid" style="grid-template-columns: 1fr 150px 120px; gap:0.5rem;">
+                                <input type="text" id="invite-user-full" class="tm-control" placeholder="Search user..." list="invite-user-datalist" oninput="TMApp.debouncedSearchInviteUsers()">
+                                <datalist id="invite-user-datalist"></datalist>
+                                <select id="invite-role-full" class="tm-control"><option value="MEMBER">Member</option><option value="VIEWER">Viewer</option><option value="EDITOR">Editor</option><option value="MANAGER">Manager</option></select>
+                                <button type="button" class="tm-btn tm-btn--primary" onclick="handleInviteMemberFull()">Invite</button>
+                            </div>
+                         </div>
+                         <ul id="full-detail-members" class="tm-list"></ul>
+                    </div>
+                </section>
+            </div>
+
+            <aside class="tm-detail__sidebar">
+                <section class="tm-section" style="margin-top: 0; background: rgba(220, 38, 38, 0.05); border: 1px solid rgba(220, 38, 38, 0.2); border-radius: var(--tm-radius);">
+                    <h3 class="tm-section__title" style="color:#ef4444;">Danger Zone</h3>
+                    <div class="tm-section__body">
+                        <div class="tm-actions tm-actions--stack" style="gap: 0.75rem;">
+                            <p class="tm-muted" style="font-size: 0.75rem; margin-bottom: 0.5rem;">Once you delete a task, there is no going back. Please be certain.</p>
+                            <button type="button" class="tm-btn tm-btn--ghost tm-btn--sm" id="btn-leave-task" onclick="handleLeaveTask()">Leave this Task</button>
+                            <button type="button" class="tm-btn tm-btn--danger tm-btn--sm" id="btn-delete-task" onclick="handleDeleteTask()">Delete this Task</button>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+        </div>
+    </div>
+
+    <div class="tm-tab-content is-hidden" id="tab-subtasks">
+        <section class="tm-section">
+            <header class="tm-section__header" style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 class="tm-section__title">Subtasks</h3>
+                <button type="button" class="tm-btn tm-btn--sm tm-btn--primary" onclick="showCreateSubTaskForm()">+ Add Subtask</button>
+            </header>
+            <div class="tm-section__body">
+                <div id="create-subtask-form" class="tm-panel tm-panel--nested is-hidden" style="margin-bottom: 1.5rem;">
+                    <h3 class="tm-panel__title" style="font-size: 1rem; margin-top: 0;">Create Subtask</h3>
+                    <form id="form-create-subtask" class="tm-form-grid tm-form-grid--wide" onsubmit="handleCreateSubTask(event)">
+                        <div class="tm-field">
+                            <label for="sub-title">Title</label>
+                            <input type="text" id="sub-title" class="tm-control" required placeholder="Subtask name">
+                        </div>
+                        <div class="tm-field tm-field--full">
+                            <label for="sub-desc">Description</label>
+                            <textarea id="sub-desc" class="tm-control" placeholder="Subtask details"></textarea>
+                        </div>
+                        <div class="tm-field">
+                            <label for="sub-status">Status</label>
+                            <select id="sub-status" class="tm-control">
+                                <option value="TODO">TODO</option>
+                                <option value="IN_PROGRESS">IN_PROGRESS</option>
+                                <option value="DONE">DONE</option>
+                            </select>
+                        </div>
+                        <div class="tm-field">
+                            <label for="sub-priority">Priority</label>
+                            <select id="sub-priority" class="tm-control">
+                                <option value="LOW">LOW</option>
+                                <option value="MEDIUM">MEDIUM</option>
+                                <option value="HIGH">HIGH</option>
+                            </select>
+                        </div>
+                        <div class="tm-field">
+                            <label for="sub-deadline">Deadline</label>
+                            <input type="date" id="sub-deadline" class="tm-control">
+                        </div>
+                        <div class="tm-actions tm-field--full">
+                            <button type="submit" class="tm-btn tm-btn--primary">Save subtask</button>
+                            <button type="button" class="tm-btn tm-btn--ghost" onclick="document.getElementById('create-subtask-form').classList.add('is-hidden')">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+                <div id="subtask-tree-root" class="tm-subtask-tree"></div>
+            </div>
+        </section>
+    </div>
+
+    <div class="tm-tab-content is-hidden" id="tab-chat">
+        <div class="tm-chat-frame">
+            <header class="tm-chat-header">
+                <div>
+                    <h3 class="tm-chat-title"><span style="color:var(--tm-accent); margin-right:0.5rem;">●</span> Discussion</h3>
+                    <p class="tm-muted" style="font-size: 0.75rem; margin-top: 0.25rem; opacity: 0.8;">Collaborate with your team members in real-time.</p>
+                </div>
+            </header>
+            
+            <div id="chat-messages" class="tm-chat-messages">
+                <!-- Messages load here -->
+            </div>
+            
+            <div class="tm-chat-input-area">
+                <div class="tm-chat-input-wrapper">
+                    <textarea id="chat-textarea" placeholder="Type a message..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault(); sendChatMessage();}"></textarea>
+                    <div class="tm-chat-tools">
+                        <button type="button" class="tm-btn tm-btn--primary" onclick="sendChatMessage()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tm-tab-content is-hidden" id="tab-files">
+        <section class="tm-section">
+            <header class="tm-section__header" style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 class="tm-section__title">Files & Attachments</h3>
+                <div class="tm-file-upload-trigger">
+                    <input type="file" id="file-input" style="display:none;" onchange="handleFileUpload(event)">
+                    <button type="button" class="tm-btn tm-btn--sm tm-btn--primary" onclick="document.getElementById('file-input').click()">Upload File</button>
+                </div>
+            </header>
+            <div class="tm-section__body">
+                <div id="file-list" class="tm-file-grid">
+                    <!-- Files load here -->
+                </div>
+            </div>
+        </section>
+    </div>
+</div>

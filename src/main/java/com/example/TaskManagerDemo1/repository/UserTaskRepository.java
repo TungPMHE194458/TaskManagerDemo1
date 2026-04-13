@@ -10,36 +10,47 @@ import com.example.TaskManagerDemo1.entity.UserTask;
 import com.example.TaskManagerDemo1.entity.Users;
 import com.example.TaskManagerDemo1.enums.MemberStatus;
 import com.example.TaskManagerDemo1.enums.TaskRole;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface UserTaskRepository extends JpaRepository<UserTask, Integer> {
-    Optional<UserTask> findByTaskAndUser(Tasks task, Users user);
+    Optional<UserTask> findFirstByTaskAndUser(Tasks task, Users user);
+    List<UserTask> findByTask(Tasks task);
     boolean existsByTaskAndUser(Tasks task, Users user);
 
-    Optional<UserTask> findByUserAndStatus(Users user, MemberStatus status);
+    List<UserTask> findByUserAndStatus(Users user, MemberStatus status);
 
-    Optional<UserTask> findByTaskAndUserAndStatus(Tasks task, Users user, MemberStatus status);
+    Optional<UserTask> findFirstByTaskAndUserAndStatus(Tasks task, Users user, MemberStatus status);
 
-    Optional<UserTask> findByUserAndTask(Users user, Tasks task);
+    Optional<UserTask> findFirstByUserAndTask(Users user, Tasks task);
 
-    Optional<UserTask> findByTaskAndRoleAndStatus(Tasks task, TaskRole role, MemberStatus status);
+    List<UserTask> findByTaskAndRoleAndStatus(Tasks task, TaskRole role, MemberStatus status);
 
-    List<UserTask> findByTaskAndRole(Tasks task, TaskRole taskRole);
-
-    Optional<UserTask> findFirstByTaskAndRole(Tasks task, TaskRole role);
+    List<UserTask> findByTaskAndStatus(Tasks task, MemberStatus status);
 
     List<UserTask> findByUser(Users user);
 
 
-    boolean existsByTask_IDAndUser_UsernameAndStatus(
+    boolean existsByTask_IdAndUser_UsernameAndRoleAndStatus(
             int taskId,
             String username,
-            MemberStatus status
-    );
-
-    Optional<UserTask> findByTask_IDAndRoleAndStatus(
-            int taskId,
             TaskRole role,
             MemberStatus status
     );
+
+    @Query(value = "WITH CTE AS (" +
+            "SELECT id FROM tasks WHERE id = :taskId " +
+            "UNION ALL " +
+            "SELECT t.id FROM tasks t INNER JOIN CTE c ON t.parent_id = c.id" +
+            ") " +
+            "SELECT count(ut.id) FROM user_tasks ut " +
+            "JOIN users u ON ut.user_id = u.id " +
+            "WHERE ut.task_id IN (SELECT id FROM CTE) " +
+            "AND u.username = :username " +
+            "AND ut.status = 'ACCEPTED'", nativeQuery = true)
+    int countAcceptedMembershipsInDescendants(@Param("taskId") int taskId, @Param("username") String username);
+
+    @Query("select (count(ut) > 0) from UserTask ut where ut.task.id = :taskId and ut.user.username = :username and ut.status = com.example.TaskManagerDemo1.enums.MemberStatus.ACCEPTED")
+    boolean existsDirectMember(@Param("taskId") int taskId, @Param("username") String username);
 
 }

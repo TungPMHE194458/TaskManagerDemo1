@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${DB_PASS:-ComplexPass123!}"
+    ports:
+      - "1433:1433"
+    volumes:
+      - dbdata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools/bin/sqlcmd", "-U", "sa", "-P", "${DB_PASS:-ComplexPass123!}", "-Q", "SELECT 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: db
+      DB_PORT: 1433
+      DB_NAME: taskmanagerdemo1DB
+      DB_USER: sa
+      DB_PASS: "${DB_PASS:-ComplexPass123!}"
+      JWT_SECRET: "${JWT_SECRET:-fallback_secret_must_be_changed_in_prod_1234567890}"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  dbdata:

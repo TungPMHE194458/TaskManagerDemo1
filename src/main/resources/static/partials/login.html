@@ -1,0 +1,24 @@
+<div class="tm-page tm-page--auth">
+    <header class="tm-page__header tm-page__header--flush" style="text-align:center;">
+        <div class="tm-page__titles" style="width:100%;">
+            <h1 class="tm-page__title">Sign in</h1>
+            <p class="tm-page__lead">Use your account to access tasks and invitations.</p>
+        </div>
+    </header>
+    <form id="form-login" class="tm-form-grid" onsubmit="handleLogin(event)">
+        <div class="tm-field">
+            <label for="login-user">Username</label>
+            <input type="text" id="login-user" required autocomplete="username">
+        </div>
+        <div class="tm-field">
+            <label for="login-pass">Password</label>
+            <input type="password" id="login-pass" required autocomplete="current-password">
+        </div>
+        <div class="tm-actions">
+            <button type="submit" class="tm-btn tm-btn--primary tm-btn--block">Sign in</button>
+        </div>
+    </form>
+    <p class="tm-auth-footer" style="text-align:center;">No account yet?
+        <button type="button" class="tm-btn tm-btn--ghost tm-btn--sm" onclick="showPage('register')">Register</button>
+    </p>
+</div>

@@ -1,50 +1,34 @@
 package com.example.TaskManagerDemo1.exception;
 
 import com.example.TaskManagerDemo1.dto.response.ApiResponse;
-import org.springframework.web.bind.MethodArgumentNotValidException;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-@RestControllerAdvice
+@ControllerAdvice
+@Slf4j
 public class GlobalExceptionHandler {
 
-    // Bắt lỗi do AppException (lỗi nghiệp vụ)
     @ExceptionHandler(AppException.class)
-    public ApiResponse<?> handleAppException(AppException ex) {
-
-        ApiResponse<Object> response = new ApiResponse<>();
-        response.setCode(ex.getErrorCode().getCode());
-        response.setMessage(ex.getErrorCode().getMessage());
-        response.setResult(null);
-
-        return response;
+    public ResponseEntity<ApiResponse<Void>> handleAppException(AppException ex) {
+        log.warn("Application logic error: {}", ex.getErrorCode().getMessage());
+        return ResponseEntity
+                .badRequest()
+                .body(ApiResponse.<Void>builder()
+                        .code(ex.getErrorCode().getCode())
+                        .message(ex.getErrorCode().getMessage())
+                        .build());
     }
 
-    // Bắt tất cả lỗi còn lại (runtime, null pointer, ...)
     @ExceptionHandler(Exception.class)
-    public ApiResponse<?> handleException(Exception ex) {
-
-        ApiResponse<Object> response = new ApiResponse<>();
-        response.setCode(ErrorCode.INTERNAL_ERROR.getCode());
-        response.setMessage(ErrorCode.INTERNAL_ERROR.getMessage());
-        response.setResult(null);
-
-        return response;
-    }
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ApiResponse<?> handleValidationException(MethodArgumentNotValidException ex) {
-
-        String errorKey = ex.getBindingResult()
-                .getFieldError()
-                .getDefaultMessage();
-
-        ErrorCode errorCode = ErrorCode.valueOf(errorKey);
-
-        ApiResponse<Object> response = new ApiResponse<>();
-        response.setCode(errorCode.getCode());
-        response.setMessage(errorCode.getMessage());
-        response.setResult(null);
-
-        return response;
+    public ResponseEntity<ApiResponse<Void>> handleGeneralException(Exception ex) {
+        log.error("Internal server error: ", ex);
+        return ResponseEntity
+                .status(500)
+                .body(ApiResponse.<Void>builder()
+                        .code(1005)
+                        .message("An unexpected internal system error occurred.")
+                        .build());
     }
 }

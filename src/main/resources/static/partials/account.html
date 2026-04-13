@@ -1,0 +1,63 @@
+<div class="tm-page">
+    <header class="tm-page__header">
+        <div class="tm-page__titles">
+            <h1 class="tm-page__title">My account</h1>
+            <p class="tm-page__lead">View and update your profile details. Role-based rules apply to which fields you can change.</p>
+        </div>
+    </header>
+
+    <section class="tm-section" style="margin-top:0;">
+        <h3 class="tm-section__title">Profile</h3>
+        <div class="tm-section__body">
+            <form id="form-account-profile" class="tm-form-grid" style="grid-template-columns: 1fr 1fr; align-items: start;">
+                <div class="tm-field">
+                    <label for="acct-id">ID</label>
+                    <input type="text" id="acct-id" readonly style="opacity: 0.7; cursor: not-allowed; background-color: transparent;" title="Cannot change ID">
+                </div>
+                <div class="tm-field">
+                    <label for="acct-username">Username</label>
+                    <input type="text" id="acct-username" autocomplete="username" required>
+                    <p class="tm-muted" style="margin-top:0.25rem;">Minimum 4 characters. Must be unique.</p>
+                </div>
+                <div class="tm-field">
+                    <label for="acct-first">First name</label>
+                    <input type="text" id="acct-first" autocomplete="given-name">
+                </div>
+                <div class="tm-field">
+                    <label for="acct-last">Last name</label>
+                    <input type="text" id="acct-last" autocomplete="family-name">
+                </div>
+                <div class="tm-field tm-field--full">
+                    <label>Application role</label>
+                    <input type="text" id="acct-role" class="tm-control" readonly>
+                    <p class="tm-muted" style="margin-top:0.25rem;">Roles determine what you can do (e.g., admin can manage users and all tasks).</p>
+                </div>
+                <div class="tm-actions tm-field--full" style="grid-column: 1 / -1; margin-top: 0.5rem;">
+                    <button type="button" class="tm-btn tm-btn--ghost" style="border: 1px solid var(--tm-border);" onclick="handleAccountSaveProfile()">Save profile</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="tm-section">
+        <h3 class="tm-section__title">Change password</h3>
+        <div class="tm-section__body">
+            <form id="form-account-password" class="tm-form-grid" style="grid-template-columns: 1fr;" onsubmit="handleAccountChangePassword(event)">
+                <div class="tm-field tm-field--full">
+                    <label for="acct-pass">New password</label>
+                    <input type="password" id="acct-pass" autocomplete="new-password" placeholder="Leave empty to keep current">
+                        Password must contain at least 1 uppercase, 1 lowercase, 1 number and 1 special character.
+                    </p>
+                </div>
+                <div class="tm-field tm-field--full">
+                    <label for="acct-pass-confirm">Confirm new password</label>
+                    <input type="password" id="acct-pass-confirm" class="tm-control" autocomplete="new-password" placeholder="Confirm your new password">
+                </div>
+                <div class="tm-actions tm-field--full" style="margin-top: 0.5rem;">
+                    <button type="submit" class="tm-btn tm-btn--ghost" style="border: 1px solid var(--tm-border);">Update password</button>
+                </div>
+            </form>
+        </div>
+    </section>
+</div>
+

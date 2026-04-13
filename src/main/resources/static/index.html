@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="api-context" content="/tmdemo1">
+    <link rel="stylesheet" href="/tmdemo1/css/app.css">
+    <script>
+        (function () {
+            var m = document.querySelector('meta[name="api-context"]');
+            var ctx = (m && m.getAttribute('content')) || '/tmdemo1';
+            if (ctx.charAt(0) !== '/') ctx = '/' + ctx;
+            ctx = ctx.replace(/\/+$/, '');
+            window.TM_CTX = ctx;
+            var b = document.createElement('base');
+            b.href = ctx + '/';
+            var head = document.head;
+            var charset = head.querySelector('meta[charset]');
+            head.insertBefore(b, charset ? charset.nextSibling : head.firstChild);
+        })();
+    </script>
+    <title>Task Manager</title>
+</head>
+
+<body>
+
+    <div id="tm-app-root" class="tm-app">
+        <aside id="nav-section" class="tm-sidebar" style="display: none;" aria-label="Main navigation">
+            <div class="tm-sidebar__top">
+                <a href="#" class="tm-sidebar__brand" onclick="showPage('dashboard'); return false;">
+
+                    <span class="tm-sidebar__title">Dragon Task Manager</span>
+                </a>
+                <div class="tm-sidebar__account">
+                    <span class="tm-sidebar__account-name" id="display-username">User</span>
+                    <span class="tm-sidebar__account-role" id="display-role-wrap"><span
+                            id="display-role">User</span></span>
+                </div>
+            </div>
+
+            <nav class="tm-sidebar__block" aria-labelledby="nav-workspace-label">
+                <p id="nav-workspace-label" class="tm-sidebar__label">Workspace</p>
+                <ul class="tm-sidebar__list" role="list">
+                    <li>
+                        <button type="button" class="tm-nav-item" data-nav-page="dashboard"
+                            onclick="showPage('dashboard')">
+
+                            <span>Overview</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" class="tm-nav-item" data-nav-page="account" onclick="showPage('account')">
+
+                            <span>My account</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" class="tm-nav-item" data-nav-page="my-tasks"
+                            onclick="showPage('my-tasks')">
+
+                            <span>My tasks</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" class="tm-nav-item" data-nav-page="invitations"
+                            onclick="showPage('invitations')">
+
+                            <span>Invitations</span>
+                            <span class="tm-nav-item__badge" id="invite-count">0</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" class="tm-nav-item" data-nav-page="notifications"
+                            onclick="showPage('notifications')">
+                            <span>Notifications</span>
+                            <span class="tm-nav-item__badge" id="notif-count">0</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+
+            <nav class="tm-sidebar__block tm-sidebar__block--admin" data-require-role="admin"
+                aria-labelledby="nav-admin-label">
+                <p id="nav-admin-label" class="tm-sidebar__label">Administration</p>
+                <ul class="tm-sidebar__list" role="list">
+                    <li>
+                        <button type="button" class="tm-nav-item" data-nav-page="admin-all-tasks"
+                            onclick="showPage('admin-all-tasks')">
+
+                            <span>All tasks</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button type="button" class="tm-nav-item" data-nav-page="admin-users"
+                            onclick="showPage('admin-users')">
+
+                            <span>Users</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="tm-sidebar__block" style="padding: 0.5rem 1rem; opacity: 0.6; margin-top: 0.5rem;">
+                <p class="tm-sidebar__label" style="display: inline-block; margin: 0; font-size: 0.6rem;">System
+                    Version:</p>
+                <span id="app-version-label"
+                    style="font-size: 0.72rem; font-weight: 700; color: var(--tm-text-muted); margin-left: 0.35rem;">3</span>
+            </div>
+
+            <div class="tm-sidebar__footer">
+                <button type="button" class="tm-btn tm-btn--ghost tm-btn--block" onclick="logout()">Sign out</button>
+            </div>
+        </aside>
+
+        <div class="tm-app__body">
+            <div id="notification-area" class="tm-toast" role="status" aria-live="polite"></div>
+            <main id="page-outlet" class="tm-main"></main>
+        </div>
+    </div>
+
+    <script src="js/core/config.js"></script>
+    <script src="js/core/state.js"></script>
+    <script src="js/core/util.js"></script>
+    <script src="js/core/notify.js"></script>
+    <script src="js/core/api.js"></script>
+    <script src="js/core/jwt-nav.js"></script>
+    <script src="js/shell/router.js"></script>
+    <script src="js/features/auth.js"></script>
+    <script src="js/features/dashboard.js"></script>
+    <script src="js/features/tasks-list.js"></script>
+    <script src="js/features/task-detail.js"></script>
+    <script src="js/features/invitations.js"></script>
+    <script src="js/features/collaboration.js"></script>
+    <script src="js/features/admin-users.js"></script>
+    <script src="js/features/account.js"></script>
+    <script src="js/app-entry.js"></script>
+</body>
+
+</html>

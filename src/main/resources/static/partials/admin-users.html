@@ -1,0 +1,83 @@
+<div class="tm-page">
+    <header class="tm-page__header tm-page__header--flush">
+        <div class="tm-page__titles">
+            <h1 class="tm-page__title">User management</h1>
+            <p class="tm-page__lead">Create, list, update, and delete users. <strong>Administrators</strong> may assign <code>USER</code> or <code>ADMIN</code> roles. Public registration always creates a <code>USER</code>.</p>
+        </div>
+    </header>
+
+    <section class="tm-section" style="margin-top:0;">
+        <h3 class="tm-section__title">Add user</h3>
+        <div class="tm-section__body">
+            <form id="form-admin-add-user" class="tm-form-grid tm-form-grid--wide" onsubmit="handleCreateUser(event)">
+                <div class="tm-field">
+                    <label for="add-u-name">Username</label>
+                    <input type="text" id="add-u-name" placeholder="Username" required>
+                </div>
+                <div class="tm-field">
+                    <label for="add-u-pass">Password</label>
+                    <input type="password" id="add-u-pass" placeholder="Password" required>
+                </div>
+                <div class="tm-field">
+                    <label for="add-u-role">App role</label>
+                    <select id="add-u-role">
+                        <option value="USER">USER</option>
+                        <option value="ADMIN">ADMIN</option>
+                    </select>
+                </div>
+                <div class="tm-field">
+                    <label for="add-u-first">First name</label>
+                    <input type="text" id="add-u-first">
+                </div>
+                <div class="tm-field">
+                    <label for="add-u-last">Last name</label>
+                    <input type="text" id="add-u-last">
+                </div>
+                <div class="tm-actions tm-field--full">
+                    <button type="submit" class="tm-btn tm-btn--primary">Add user</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="tm-section">
+        <h3 class="tm-section__title">Update user (roles)</h3>
+        <div class="tm-section__body">
+            <p class="tm-muted" style="margin-top:0;">Only administrators may change roles. Enter the user ID from the list below.</p>
+            <form id="form-admin-edit-user" class="tm-form-grid tm-form-grid--wide" onsubmit="handleAdminUpdateUser(event)">
+                <div class="tm-field">
+                    <label for="edit-u-id">User ID</label>
+                    <input type="number" id="edit-u-id" min="1" required placeholder="e.g. 2">
+                </div>
+                <div class="tm-field">
+                    <label for="edit-u-first">First name</label>
+                    <input type="text" id="edit-u-first">
+                </div>
+                <div class="tm-field">
+                    <label for="edit-u-last">Last name</label>
+                    <input type="text" id="edit-u-last">
+                </div>
+                <div class="tm-field">
+                    <label for="edit-u-role">App role</label>
+                    <select id="edit-u-role">
+                        <option value="USER">USER</option>
+                        <option value="ADMIN">ADMIN</option>
+                    </select>
+                </div>
+                <div class="tm-field tm-field--full">
+                    <label for="edit-u-pass">New password (optional)</label>
+                    <input type="password" id="edit-u-pass" placeholder="Leave blank to keep current">
+                </div>
+                <div class="tm-actions tm-field--full">
+                    <button type="submit" class="tm-btn tm-btn--primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <h3 class="tm-dashboard__section-title" style="margin-top:1.5rem;">All users</h3>
+    <div class="tm-page__toolbar" style="margin-bottom:0.75rem;">
+        <input type="text" id="admin-users-filter" class="tm-control tm-filter-control" placeholder="Filter users by id, username, name, role..." oninput="TMApp.loadUsers()">
+    </div>
+    <ul id="user-list" class="tm-list-bare"></ul>
+</div>

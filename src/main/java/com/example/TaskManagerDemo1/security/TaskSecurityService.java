@@ -15,31 +15,28 @@ public class TaskSecurityService {
 
 
     public boolean isTaskOwner(int taskId, Authentication authentication) {
-
         if (authentication == null || !authentication.isAuthenticated())
             return false;
-
-        return userTaskRepository
-                .findByTask_IDAndRoleAndStatus(
-                        taskId,
-                        TaskRole.OWNER,
-                        MemberStatus.ACCEPTED
-                )
-                .map(ut -> ut.getUser().getUsername()
-                        .equals(authentication.getName()))
-                .orElse(false);
-    }
-
-
-    public boolean isTaskMember(int taskId, Authentication authentication) {
-
-        if (authentication == null || !authentication.isAuthenticated())
-            return false;
-
-        return userTaskRepository.existsByTask_IDAndUser_UsernameAndStatus(
+        return userTaskRepository.existsByTask_IdAndUser_UsernameAndRoleAndStatus(
                 taskId,
                 authentication.getName(),
+                TaskRole.OWNER,
                 MemberStatus.ACCEPTED
         );
+    }
+
+    public boolean canViewTask(int taskId, Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) return false;
+        return userTaskRepository.countAcceptedMembershipsInDescendants(taskId, authentication.getName()) > 0;
+    }
+
+    public boolean canEditTask(int taskId, Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) return false;
+        return userTaskRepository.existsDirectMember(taskId, authentication.getName());
+    }
+
+    @Deprecated
+    public boolean isTaskMember(int taskId, Authentication authentication) {
+        return canViewTask(taskId, authentication);
     }
 }

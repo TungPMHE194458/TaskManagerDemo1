@@ -1,6 +1,5 @@
 package com.example.TaskManagerDemo1.entity;
 
-import com.example.TaskManagerDemo1.enums.Role;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
@@ -18,7 +17,7 @@ import java.util.Set;
 public class Users {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    int ID;
+    Integer id;
     String username;
     String password;
     String firstName;
@@ -31,4 +30,22 @@ public class Users {
             orphanRemoval = true)
     @JsonIgnore
     Set<UserTask> userTasks;
+
+    @OneToMany(mappedBy = "sender",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
+    @JsonIgnore
+    Set<TaskMessage> messages;
+
+    @OneToMany(mappedBy = "uploader",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
+    @JsonIgnore
+    Set<TaskFile> files;
+
+    @OneToMany(mappedBy = "user",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
+    @JsonIgnore
+    Set<Notification> notifications;
 }

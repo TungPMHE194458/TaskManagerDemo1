@@ -1,7 +1,6 @@
 package com.example.TaskManagerDemo1.configure;
 
 
-import com.example.TaskManagerDemo1.enums.Role;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -9,6 +8,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -32,7 +32,20 @@ public class SecurityConfig {
     @Value("${jwt.signerKey}")
     private String jwtSignerKey;
     private final String[] PUBLIC_ENDPOINTS = {"/users", "/auth/log-in"};
-    private final String[] ADMIN_ROLE = {"SCOPE_ADMIN", "SCOPE_USER_ADMIN", "SCOPE_ADMIN_USER"};
+
+    /**
+     * Static assets must not go through the JWT resource-server chain; otherwise some clients
+     * get 401 on GET /css/** and the stylesheet never applies (page looks unstyled).
+     */
+    @Bean
+    public WebSecurityCustomizer webSecurityCustomizer() {
+        return (web) -> web.ignoring().requestMatchers(
+                "/css/**",
+                "/js/**",
+                "/partials/**"
+        );
+    }
+
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
@@ -41,6 +54,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(request ->
                         request
                                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                                .requestMatchers(HttpMethod.GET, "/", "/index.html").permitAll()
                                 .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINTS).permitAll()
 
                                 // users
@@ -50,6 +64,9 @@ public class SecurityConfig {
 
                                 // tasks
                                 .requestMatchers(HttpMethod.GET, "/tasks/**").authenticated()
+
+                                // match (user search)
+                                .requestMatchers(HttpMethod.POST, "/match/**").authenticated()
                                 .anyRequest().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 ->
