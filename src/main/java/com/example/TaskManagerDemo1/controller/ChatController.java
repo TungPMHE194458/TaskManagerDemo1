@@ -40,6 +40,14 @@ public class ChatController {
         return ApiResponse.success(chatService.getMessages(taskId, pageable));
     }
 
+    @DeleteMapping("/{messageId}")
+    @PreAuthorize("@taskSecurity.canViewTask(#taskId, authentication) or hasRole('ADMIN')") // Just must be in task
+    public ApiResponse<String> deleteMessage(@PathVariable int taskId, @PathVariable int messageId) {
+        Users currentUser = getAuthenticatedUser();
+        chatService.deleteMessage(messageId, currentUser.getId());
+        return ApiResponse.success("Message deleted");
+    }
+
     private Users getAuthenticatedUser() {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.findByUsername(username)

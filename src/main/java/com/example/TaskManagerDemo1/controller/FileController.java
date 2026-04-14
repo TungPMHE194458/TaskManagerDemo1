@@ -62,6 +62,15 @@ public class FileController {
                 .body(resource);
     }
 
+    @DeleteMapping("/{fileId}")
+    @PreAuthorize("@taskSecurity.isManagerOrOwner(#taskId, authentication) or hasRole('ADMIN')")
+    public ApiResponse<String> deleteFile(
+            @PathVariable int taskId,
+            @PathVariable int fileId) {
+        fileService.deleteFile(fileId);
+        return ApiResponse.success("File deleted");
+    }
+
     private Users getAuthenticatedUser() {
         String username = SecurityContextHolder.getContext().getAuthentication().getName();
         return userRepository.findByUsername(username).orElseThrow();

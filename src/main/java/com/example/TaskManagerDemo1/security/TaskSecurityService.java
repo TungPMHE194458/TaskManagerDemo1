@@ -35,8 +35,13 @@ public class TaskSecurityService {
         return userTaskRepository.existsDirectMember(taskId, authentication.getName());
     }
 
-    @Deprecated
-    public boolean isTaskMember(int taskId, Authentication authentication) {
-        return canViewTask(taskId, authentication);
+    public boolean isManagerOrOwner(int taskId, Authentication authentication) {
+        if (authentication == null || !authentication.isAuthenticated()) return false;
+        return userTaskRepository.existsByTask_IdAndUser_UsernameAndRoleInAndStatus(
+                taskId,
+                authentication.getName(),
+                java.util.List.of(TaskRole.OWNER, TaskRole.MANAGER),
+                MemberStatus.ACCEPTED
+        );
     }
 }

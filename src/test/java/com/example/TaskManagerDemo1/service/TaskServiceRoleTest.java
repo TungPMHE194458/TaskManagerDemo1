@@ -40,9 +40,9 @@ public class TaskServiceRoleTest {
     @BeforeEach
     void setUp() {
         testTask = new Tasks();
-        testTask.setID(1);
+        testTask.setId(1);
         testUser = new Users();
-        testUser.setID(1);
+        testUser.setId(1);
         testUser.setUsername("testuser");
         testUser.setRoles(Set.of("USER"));
     }

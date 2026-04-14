@@ -55,4 +55,17 @@ public class FileService {
     public List<TaskFile> listFiles(int taskId) {
         return taskFileRepository.findByTask_IdOrderByUploadedAtDesc(taskId);
     }
+
+    @Transactional
+    public void deleteFile(int fileId) {
+        TaskFile taskFile = getFileById(fileId);
+        try {
+            Path path = Paths.get(uploadDir + taskFile.getStorageKey());
+            Files.deleteIfExists(path);
+        } catch (IOException e) {
+            // Log error but continue to delete the DB record
+            System.err.println("Could not delete physical file: " + e.getMessage());
+        }
+        taskFileRepository.delete(taskFile);
+    }
 }

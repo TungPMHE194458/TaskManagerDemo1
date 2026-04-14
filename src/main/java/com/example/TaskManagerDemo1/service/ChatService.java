@@ -69,4 +69,16 @@ public class ChatService {
     public Page<TaskMessage> getMessages(int taskId, org.springframework.data.domain.Pageable pageable) {
         return taskMessageRepository.findByTask_Id(taskId, pageable);
     }
+
+    @Transactional
+    public void deleteMessage(int messageId, int userId) {
+        TaskMessage msg = taskMessageRepository.findById(messageId)
+                .orElseThrow(() -> new AppException(ErrorCode.TASK_NOT_FOUND));
+        
+        if (msg.getSender() == null || msg.getSender().getId() != userId) {
+             throw new AppException(ErrorCode.UNAUTHORIZED);
+        }
+        
+        taskMessageRepository.softDeleteMessage(messageId);
+    }
 }

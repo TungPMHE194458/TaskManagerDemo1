@@ -14,7 +14,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleAppException(AppException ex) {
         log.warn("Application logic error: {}", ex.getErrorCode().getMessage());
         return ResponseEntity
-                .badRequest()
+                .status(ex.getErrorCode().getCode())
                 .body(ApiResponse.<Void>builder()
                         .code(ex.getErrorCode().getCode())
                         .message(ex.getErrorCode().getMessage())
@@ -28,7 +28,7 @@ public class GlobalExceptionHandler {
                 .status(500)
                 .body(ApiResponse.<Void>builder()
                         .code(1005)
-                        .message("An unexpected internal system error occurred.")
+                        .message("Internal Error: " + ex.toString() + " | " + ex.getMessage())
                         .build());
     }
 }

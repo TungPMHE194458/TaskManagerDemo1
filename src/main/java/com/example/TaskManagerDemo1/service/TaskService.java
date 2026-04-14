@@ -192,20 +192,22 @@ public class TaskService {
             task.setParentTask(parent);
             taskRepository.save(task);
 
-            List<UserTask> parentOwners = userTaskRepository.findByTaskAndRoleAndStatus(parent, TaskRole.OWNER, MemberStatus.ACCEPTED);
-            boolean creatorIsOwner = false;
-            for (UserTask parentOwner : parentOwners) {
-                userTaskRepository.save(UserTask.builder()
-                        .user(parentOwner.getUser())
-                        .task(task)
-                        .role(TaskRole.OWNER)
-                        .status(MemberStatus.ACCEPTED)
-                        .joinedAt(java.time.LocalDateTime.now())
-                        .build());
-                if(parentOwner.getUser().getId().equals(user.getId())) creatorIsOwner = true;
+            List<UserTask> parentMembers = userTaskRepository.findByTask(parent);
+            boolean creatorIsMember = false;
+            for (UserTask parentMember : parentMembers) {
+                if (parentMember.getStatus() == MemberStatus.ACCEPTED) {
+                    userTaskRepository.save(UserTask.builder()
+                            .user(parentMember.getUser())
+                            .task(task)
+                            .role(parentMember.getRole())
+                            .status(MemberStatus.ACCEPTED)
+                            .joinedAt(java.time.LocalDateTime.now())
+                            .build());
+                    if (parentMember.getUser().getId().equals(user.getId())) creatorIsMember = true;
+                }
             }
 
-            if (!creatorIsOwner) {
+            if (!creatorIsMember) {
                 userTaskRepository.save(UserTask.builder()
                         .user(user)
                         .task(task)
@@ -314,7 +316,10 @@ public class TaskService {
         Tasks parent = taskRepository.findById(parentId)
                 .orElseThrow(() -> new AppException(ErrorCode.TASK_NOT_FOUND));
         Users user = getCurrentUser();
-        checkAcceptedMember(parent, user);
+        boolean isAdmin = user.getRoles() != null && user.getRoles().contains(Role.ADMIN.name());
+        if (!isAdmin) {
+            checkAcceptedMember(parent, user);
+        }
         return ApiResponse.success(
                 parent.getSubTasks()
                         .stream()
@@ -571,7 +576,11 @@ public class TaskService {
             throw new AppException(ErrorCode.FORBIDDEN);
         }
 
+        Tasks parent = task.getParentTask();
         taskRepository.delete(task);
+        if (parent != null) {
+            updateParentStatus(parent);
+        }
         return ApiResponse.success("Task deleted successfully");
     }
 
@@ -612,8 +621,12 @@ public class TaskService {
             userTaskRepository.findFirstByTaskAndUser(target, user).ifPresent(ut -> {
                 if (ut.getRole() == TaskRole.OWNER) {
                     long ownersCount = userTaskRepository.findByTaskAndRoleAndStatus(target, TaskRole.OWNER, MemberStatus.ACCEPTED).size();
-                    if (ownersCount <= 1) {
-                         throw new AppException(ErrorCode.FORBIDDEN); // Cannot remove sole owner
+                    
+                    Users currentUser = getCurrentUser();
+                    boolean isAdmin = currentUser.getRoles() != null && currentUser.getRoles().contains(com.example.TaskManagerDemo1.enums.Role.ADMIN.name());
+
+                    if (ownersCount <= 1 && !isAdmin) {
+                         throw new AppException(ErrorCode.OWNER_CANNOT_LEAVE); // "Owner can't leave" message
                     }
                 }
                 ut.setStatus(MemberStatus.LEFT);
@@ -635,7 +648,7 @@ public class TaskService {
             Optional<UserTask> existing = userTaskRepository.findFirstByTaskAndUser(target, user);
             if (existing.isPresent()) {
                 UserTask ut = existing.get();
-                if (ut.getStatus() == MemberStatus.LEFT || ut.getStatus() == MemberStatus.REJECTED) {
+                if (ut.getStatus() == MemberStatus.LEFT || ut.getStatus() == MemberStatus.REJECTED || ut.getStatus() == MemberStatus.PENDING) {
                     ut.setStatus(status);
                     ut.setJoinedAt(java.time.LocalDateTime.now());
                     if (role.isHigherThan(ut.getRole())) {
